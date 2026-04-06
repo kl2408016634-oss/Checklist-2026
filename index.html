@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>System Diagnostic Tool</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0a0a0a; min-height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Courier New', monospace; }
+  #screen { width: 100%; max-width: 480px; padding: 2.5rem 2rem; display: flex; flex-direction: column; align-items: center; }
+  #title { font-size: 11px; color: #444; text-transform: uppercase; letter-spacing: 4px; margin-bottom: 2.5rem; }
+  #big-text { font-size: 20px; font-weight: bold; color: #00ff41; text-align: center; margin-bottom: 0.5rem; min-height: 56px; }
+  #sub-text { font-size: 13px; color: #555; text-align: center; margin-bottom: 2rem; min-height: 20px; }
+  #bar-outer { width: 100%; height: 5px; background: #1a1a1a; border-radius: 3px; overflow: hidden; margin-bottom: 0.6rem; }
+  #bar-inner { height: 100%; width: 0%; background: #00ff41; border-radius: 3px; transition: width 0.4s ease; }
+  #pct { font-size: 12px; color: #00aa2a; margin-bottom: 2rem; align-self: flex-end; }
+  #log { width: 100%; min-height: 110px; }
+  .log-line { font-size: 11px; color: #222; margin-bottom: 5px; transition: color 0.4s; }
+  .log-line.active { color: #007a1a; }
+  #reveal { display: none; flex-direction: column; align-items: center; gap: 1rem; }
+  #reveal-msg { font-size: 26px; color: #ff3333; font-weight: bold; text-align: center; letter-spacing: 2px; }
+  #reveal-sub { font-size: 14px; color: #555; text-align: center; margin-top: 0.5rem; }
+  #reveal-sub2 { font-size: 12px; color: #333; text-align: center; }
+  #restart-btn { margin-top: 1.5rem; padding: 10px 24px; background: transparent; border: 1px solid #333; color: #444; font-size: 12px; border-radius: 6px; cursor: pointer; font-family: 'Courier New', monospace; letter-spacing: 1px; }
+  #restart-btn:hover { border-color: #00ff41; color: #00ff41; }
+  #cursor { display: inline-block; width: 8px; height: 14px; background: #00ff41; margin-left: 2px; animation: blink 1s step-end infinite; vertical-align: middle; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+</head>
+<body>
+<div id="screen">
+  <div id="title">&#9632; Advanced System Diagnostic v3.1 &#9632;</div>
+
+  <div id="loading-ui" style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div id="big-text">Initializing<span id="cursor"></span></div>
+    <div id="sub-text">Please do not close this window...</div>
+    <div id="bar-outer"><div id="bar-inner"></div></div>
+    <div id="pct" style="align-self:flex-end;">0%</div>
+    <div id="log">
+      <div class="log-line" id="l0">&gt; Connecting to diagnostic server...</div>
+      <div class="log-line" id="l1">&gt; Scanning device hardware...</div>
+      <div class="log-line" id="l2">&gt; Analysing browser history... (ada banyak ni)</div>
+      <div class="log-line" id="l3">&gt; Calculating IQ level...</div>
+      <div class="log-line" id="l4">&gt; Detecting life choices made...</div>
+      <div class="log-line" id="l5">&gt; Cross-referencing dengan PDRM database...</div>
+      <div class="log-line" id="l6">&gt; Contacting family members...</div>
+      <div class="log-line" id="l7">&gt; Compiling final report...</div>
+    </div>
+  </div>
+
+  <div id="reveal">
+    <div id="reveal-msg"></div>
+    <div id="reveal-sub">kena tipu. jangan nangis.</div>
+    <div id="reveal-sub2">sent with love dari orang yang sayang ko &lt;3</div>
+    <button id="restart-btn" onclick="startPrank()">cuba lagi (kalau berani)</button>
+  </div>
+</div>
+
+<script>
+const steps = [
+  { pct: 5,  msg: "Connecting...", sub: "Locating your device..." },
+  { pct: 12, msg: "Device found.", sub: "Starting deep scan..." },
+  { pct: 20, msg: "Scanning hardware...", sub: "Camera: ON. Mic: ON." },
+  { pct: 28, msg: "Browser history detected", sub: "Ada banyak gila tab terbuka..." },
+  { pct: 36, msg: "Calculating IQ level...", sub: "Hmm... loading..." },
+  { pct: 44, msg: "IQ result: 52", sub: "Recalculating untuk accuracy..." },
+  { pct: 51, msg: "Confirmed. IQ = 52.", sub: "Okay at least above 50 lah." },
+  { pct: 60, msg: "Checking life choices...", sub: "3,847 questionable decisions found." },
+  { pct: 69, msg: "Cross-referencing PDRM...", sub: "File #KL-2024-009821 ditemui." },
+  { pct: 76, msg: "Contacting family...", sub: "Mak dah dapat notification." },
+  { pct: 84, msg: "Uploading data...", sub: "Destination: [CLASSIFIED]" },
+  { pct: 91, msg: "Almost done...", sub: "Preparing your report..." },
+  { pct: 97, msg: "Finalising...", sub: "One last check..." },
+  { pct: 100, msg: "Scan complete.", sub: "Revealing results now..." },
+];
+
+const reveals = [
+  "HAHAHAHA KENA DAH",
+  "APA LAH KO NI",
+  "TIPU JE LAH BRO",
+  "KO INGAT BETUL KE",
+];
+
+let stepIdx = 0;
+let timer = null;
+
+function startPrank() {
+  stepIdx = 0;
+  document.getElementById('loading-ui').style.display = 'flex';
+  document.getElementById('reveal').style.display = 'none';
+  document.getElementById('bar-inner').style.width = '0%';
+  document.getElementById('pct').textContent = '0%';
+  document.getElementById('big-text').innerHTML = 'Initializing<span id="cursor"></span>';
+  document.getElementById('sub-text').textContent = 'Please do not close this window...';
+  document.querySelectorAll('.log-line').forEach(l => l.classList.remove('active'));
+  if (timer) clearTimeout(timer);
+  runStep();
+}
+
+function runStep() {
+  if (stepIdx >= steps.length) {
+    setTimeout(showReveal, 1000);
+    return;
+  }
+  const s = steps[stepIdx];
+  document.getElementById('bar-inner').style.width = s.pct + '%';
+  document.getElementById('pct').textContent = s.pct + '%';
+  document.getElementById('big-text').innerHTML = s.msg + '<span id="cursor"></span>';
+  document.getElementById('sub-text').textContent = s.sub;
+  const logEl = document.getElementById('l' + Math.min(stepIdx, 7));
+  if (logEl) logEl.classList.add('active');
+  const delay = stepIdx < 3 ? 1000 : stepIdx < 9 ? 1400 : 1800;
+  stepIdx++;
+  timer = setTimeout(runStep, delay);
+}
+
+function showReveal() {
+  document.getElementById('loading-ui').style.display = 'none';
+  document.getElementById('reveal').style.display = 'flex';
+  const r = reveals[Math.floor(Math.random() * reveals.length)];
+  document.getElementById('reveal-msg').textContent = r;
+}
+
+startPrank();
+</script>
+</body>
+</html>
